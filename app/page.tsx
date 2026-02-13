@@ -1,65 +1,112 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
 
-export default function Home() {
+const LeftSection = ({ bill, setBill, tip, setTip, onCalculate }) => {
+
+  const selectFive = () => setTip(5);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="w-1/2 h-full">
+
+      <div className="text-2xl font-bold pl-5 pb-2 pt-3 text-gray-500">
+        Bill Amount
+      </div>
+
+      <input
+        type=""
+        value={bill}
+        onChange={(e)=>setBill(e.target.value)}
+        className="h-14 rounded-xl border px-8 text-3xl ml-5 bg-gray-100 text-right"
+      />
+
+      <div className="text-2xl font-bold pl-5 pt-45 text-gray-500">
+        Tip Percentage
+      </div>
+
+      <div className="grid grid-cols-3 gap-4 mr-6 ml-5 mt-5">
+
+        <button
+          onClick={selectFive}
+          className={`py-5 px-7 rounded-xl border text-3xl
+          ${tip===5? "bg-blue-500 text-white": "bg-gray-100"}`}
+        >5%</button>
+        <button className="py-5 px-7 rounded-xl border text-3xl bg-gray-100 text-gray-500">10%</button>
+        <button className="py-5 px-7 rounded-xl border text-3xl bg-gray-100 text-gray-500">15%</button>
+        <button className="py-5 px-7 rounded-xl border text-3xl bg-gray-100 text-gray-500">20%</button>
+        <button className="py-5 px-7 rounded-xl border text-3xl bg-gray-100 text-gray-500">25%</button>
+        <button className="py-5 px-7 rounded-xl border text-3xl bg-gray-100 text-gray-500">30%</button>
+      </div>
+
+      <button onClick={onCalculate} className="border-2 px-41 py-5 text-2xl ml-5 mt-9.5 rounded-xl text-blue-700 font-bold bg-blue-100">Calculator</button>
     </div>
   );
-}
+};
+
+const RightSection = ({ tipPer, totalPer, onReset }) => {
+  return (
+    <div className="w-1/2 h-full bg-blue-500 rounded-3xl shadow-2xl">
+
+      <div className="w-105 h-22 bg-white rounded-2xl shadow-2xl ml-8 mt-20 flex items-center justify-between px-5">
+        <span className="text-xl font-bold">Tip / Person</span>
+        <span className="text-3xl font-bold">${tipPer}</span>
+      </div>
+
+      <div className="w-105 h-22 bg-white rounded-2xl shadow-2xl ml-8 mt-10 flex items-center justify-between px-5">
+        <span className="text-xl font-bold">Total / Person</span>
+        <span className="text-3xl font-bold">${totalPer}</span>
+      </div>
+
+      <button onClick={onReset} className="px-47 py-5 text-2xl ml-5 mt-64 rounded-xl text-blue-700 font-bold bg-white shadow-2xl">Reset</button>
+    </div>
+  );
+};
+
+
+const Calculator = () => {
+  const [bill, setBill] = useState("");
+  const [tip, setTip] = useState(0);
+  const [tipPer, setTipPer] = useState(0);
+  const [totalPer, setTotalPer] = useState(0);
+
+  const calculate = () => {
+    const b = Number(bill);
+    if (!b || !tip) return;
+
+    const tipAmount = (b * tip) / 100;
+    setTipPer(tipAmount.toFixed(2));
+    setTotalPer((b + tipAmount).toFixed(2));
+  };
+
+  const reset = () => {
+    setBill("");
+    setTip(0);
+    setTipPer(0);
+    setTotalPer(0);
+  };
+
+  return (
+    <div className="bg-blue-50">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-[1000px] h-[700px] p-5 mx-auto rounded-3xl shadow-2xl flex bg-white">
+
+          <LeftSection
+            bill={bill}
+            setBill={setBill}
+            tip={tip}
+            setTip={setTip}
+            onCalculate={calculate}
+          />
+
+          <RightSection
+            tipPer={tipPer}
+            totalPer={totalPer}
+            onReset={reset}
+          />
+
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Calculator;
